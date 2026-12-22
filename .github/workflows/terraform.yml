@@ -1,0 +1,30 @@
+name: Terraform Integration
+
+on:
+  pull_request:
+    paths:
+      - 'terraform/**'
+  push:
+    branches:
+      - main
+      - master
+      - 'devops/terraform-*'
+    paths:
+      - 'terraform/**'
+  workflow_dispatch:
+
+# concurrency taken care by reusable-workflows
+# concurrency:
+
+jobs:
+  terraform:
+    uses: vori-health-preparation/reusable-workflows/.github/workflows/terraform.yml@v1-beta
+
+    with:
+      aws-region: ${{ vars.AWS_REGION }}
+      environment: production
+      checkov-soft-fail: false
+
+    secrets:
+      PLAN_ROLE: ${{ secrets.AWS_PLAN_ROLE }}
+      APPLY_ROLE: ${{ secrets.AWS_APPLY_ROLE }}
