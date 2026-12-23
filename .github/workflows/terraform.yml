@@ -16,6 +16,11 @@ on:
 # concurrency taken care by reusable-workflows
 # concurrency:
 
+permissions: 
+  contents: read
+  id-token: write
+  security-events: write
+
 jobs:
   prod:
     uses: vori-health-preparation/reusable-workflows/.github/workflows/terraform.yml@main
