@@ -1,5 +1,5 @@
 module "call_center" {
-  source                   = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect?ref=51a7a2d698dcf16ca63e8a1d4a2f940e3d3ff1d0" # dev version from main branch
+  source                   = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect?ref=60be3fc52262f8db4ac33176ec74fce8b57c479c" # v0.0.1
   identity_management_type = "SAML"
   instance_alias           = var.instance_alias
   create_admin_user        = true
