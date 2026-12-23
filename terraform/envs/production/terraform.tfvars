@@ -1,0 +1,1 @@
+instance_alias = "vori-call-center"
