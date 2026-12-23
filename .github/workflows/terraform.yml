@@ -17,8 +17,8 @@ on:
 # concurrency:
 
 jobs:
-  terraform:
-    uses: vori-health-preparation/reusable-workflows/.github/workflows/terraform.yml@v1-beta
+  prod:
+    uses: vori-health-preparation/reusable-workflows/.github/workflows/terraform.yml@main
 
     with:
       aws-region: ${{ vars.AWS_REGION }}
@@ -26,5 +26,5 @@ jobs:
       checkov-soft-fail: false
 
     secrets:
-      PLAN_ROLE: ${{ secrets.AWS_PLAN_ROLE }}
-      APPLY_ROLE: ${{ secrets.AWS_APPLY_ROLE }}
+      PLAN_ROLE: ${{ secrets.PROD_PLAN_ROLE }}
+      APPLY_ROLE: ${{ secrets.APPLY_ROLE }}
