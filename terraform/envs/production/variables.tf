@@ -6,5 +6,5 @@ variable "aws_region" {
 
 variable "instance_alias" {
   description = "Instance alias (call center name)"
-  type = string
+  type        = string
 }

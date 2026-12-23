@@ -4,10 +4,10 @@ module "call_center" {
   instance_alias           = var.instance_alias
   create_admin_user        = true
   admin_user_info = {
-    name     = "anupam"
+    name = "anupam"
     identity_info = {
-      first_name      = "Anupam"
-      last_name       = "Anupam"
+      first_name = "Anupam"
+      last_name  = "Anupam"
     }
   }
 }
