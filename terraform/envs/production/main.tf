@@ -19,7 +19,7 @@ module "call_center" {
 
 # Queues
 module "reception_queue" {
-  source                     = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/queue?ref=f977470f8de01daf9d0d34577dcf59ab561c0822" # only available at dev version
+  source                     = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/queue?ref=bd6ca71a1f9bf77b63ed4df0b7a20b5995edc4cb" # only available at dev version
   description                = "This is to be attached for agents in reception i.e. Reception Routing Profile."
   aws_instance_id            = module.call_center.aws_connect_instance_id
   name                       = "ReceptionQueue"
