@@ -20,11 +20,48 @@ module "call_center" {
 # Queues
 module "reception_queue" {
   source                     = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/queue?ref=f977470f8de01daf9d0d34577dcf59ab561c0822" # only available at dev version
-  description                = "This is to be attached for users in reception i.e. Sales Routing Profile."
+  description                = "This is to be attached for agents in reception i.e. Reception Routing Profile."
   aws_instance_id            = module.call_center.aws_connect_instance_id
   name                       = "ReceptionQueue"
   default_hours_of_operation = true
   tags = {
     "Name" = "ReceptionQueue"
+  }
+}
+
+# Routing Profile
+
+locals {
+  reception_media_concurrencies = [
+    {
+      channel                     = "VOICE"
+      concurrency                 = 1
+      cross_channel_behavior_type = "ROUTE_ANY_CHANNEL"
+    },
+    {
+      channel                     = "CHAT"
+      concurrency                 = 3
+      cross_channel_behavior_type = "ROUTE_CURRENT_CHANNEL_ONLY"
+    }
+  ]
+  reception_queue_configs = [
+    {
+      channel  = "VOICE"
+      delay    = 2
+      priority = 1
+      queue_id = module.reception_queue.queue_info.queue_id
+    }
+  ]
+}
+
+module "reception_routing_profile" {
+  source              = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/routing-profile?ref=107a29d0ded79fe754bb0b3f2f01c3c17a5b03c0" # only available at dev version
+  description         = "This Routing Profile is to be attached for agents in reception."
+  aws_instance_id     = module.call_center.aws_connect_instance_id
+  name                = "Reception Routing Profile"
+  media_concurrencies = local.reception_media_concurrencies
+  queue_configs       = local.reception_queue_configs
+  tags = {
+    "Name" = "Reception Routing Profile"
   }
 }
