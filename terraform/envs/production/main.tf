@@ -55,7 +55,7 @@ locals {
 }
 
 module "reception_routing_profile" {
-  source              = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/routing-profile?ref=107a29d0ded79fe754bb0b3f2f01c3c17a5b03c0" # only available at dev version
+  source              = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/routing-profile?ref=bd6ca71a1f9bf77b63ed4df0b7a20b5995edc4cb" # only available at dev version
   description         = "This Routing Profile is to be attached for agents in reception."
   aws_instance_id     = module.call_center.aws_connect_instance_id
   name                = "Reception Routing Profile"
