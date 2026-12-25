@@ -65,3 +65,24 @@ module "reception_routing_profile" {
     "Name" = "Reception Routing Profile"
   }
 }
+
+
+# Security Profile
+
+locals {
+  basic_security_profile_permissions = [
+    "BasicAgentAccess",
+    "OutboundCallAccess"
+  ]
+}
+
+module "outbound_only_security_profile" {
+  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/security-profile?ref=f771bccdae3093e9ce1030ba377dc68b0efef63e" # only available at dev version
+  aws_instance_id = module.call_center.aws_connect_instance_id
+  name            = "OutboundOnly"
+  description     = "Only Outbound calls allowed."
+  permissions     = local.basic_security_profile_permissions
+  tags = {
+    "Name" = "Outbound Only Security Profile"
+  }
+}
