@@ -189,3 +189,35 @@ module "users" {
   aws_instance_id = module.call_center.aws_connect_instance_id
   users_info      = local.users_info
 }
+
+# Flows
+
+# get lambda details
+data "aws_lambda_function" "getCustomerDetails" {
+  function_name = "getCustomerDetails"
+  region        = "us-west-2"
+}
+
+# associate lambda function to the instance so that flow could use it
+resource "aws_connect_lambda_function_association" "getCustomerDetails" {
+  function_arn = data.aws_lambda_function.getCustomerDetails.arn
+  instance_id  = module.call_center.aws_connect_instance_id
+}
+
+locals {
+  example_lambda_flow_file = "flows/example_lambda_flow.json"
+  example_lambda_flow_type = "CONTACT_FLOW"
+}
+
+# example lambda flow
+resource "aws_connect_contact_flow" "example_lambda_flow" {
+  instance_id  = module.call_center.aws_connect_instance_id
+  name         = "ExampleLambdaFlow"
+  description  = "Checks database for user details and reads voice prompt based on findings."
+  type         = local.example_lambda_flow_type
+  filename     = local.example_lambda_flow_file
+  content_hash = filebase64sha256(local.example_lambda_flow_file)
+  tags = {
+    "Name" = "ExampleLambdaFlow",
+  }
+}
