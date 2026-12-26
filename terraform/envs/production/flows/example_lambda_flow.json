@@ -1,0 +1,179 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "6d33d547-1111-4fd9-b9d7-8e1ec8719e80",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "7596c281-b84c-4f7f-92cd-51fbd342f7ef": {
+        "position": {
+          "x": 741.6,
+          "y": 104
+        }
+      },
+      "97073b15-037c-4d47-852b-7975dfc78526": {
+        "position": {
+          "x": 474.4,
+          "y": 81.6
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "e402ec90-62ce-48ba-916b-36d6db0d74d1",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "327d3ef2-caac-4c07-98c4-618696709372": {
+        "position": {
+          "x": 740.8,
+          "y": 317.6
+        }
+      },
+      "6d33d547-1111-4fd9-b9d7-8e1ec8719e80": {
+        "position": {
+          "x": 180.8,
+          "y": 62.4
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "getCustomerDetails"
+          }
+        },
+        "dynamicMetadata": {}
+      },
+      "3059505b-2825-4db9-8dec-fcfc155b9cc7": {
+        "position": {
+          "x": 1032.8,
+          "y": 137.6
+        }
+      },
+      "ae8a25be-ad98-498c-92ec-37e39cd717fd": {
+        "position": {
+          "x": 270.4,
+          "y": 298.4
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "TestLambdaFlow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "SkipWhenDTMFBufferEnabled": "false",
+        "Text": "Welcome back, $.External.name. Test Succeed, disconnecting!"
+      },
+      "Identifier": "7596c281-b84c-4f7f-92cd-51fbd342f7ef",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+        "Errors": [
+          {
+            "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.found"
+      },
+      "Identifier": "97073b15-037c-4d47-852b-7975dfc78526",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "327d3ef2-caac-4c07-98c4-618696709372",
+        "Conditions": [
+          {
+            "NextAction": "7596c281-b84c-4f7f-92cd-51fbd342f7ef",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "327d3ef2-caac-4c07-98c4-618696709372",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SkipWhenDTMFBufferEnabled": "false",
+        "Text": "Sorry, your number is not registered!"
+      },
+      "Identifier": "327d3ef2-caac-4c07-98c4-618696709372",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+        "Errors": [
+          {
+            "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:102338967331:function:getCustomerDetails",
+        "InvocationTimeLimitSeconds": "3",
+        "InvocationType": "SYNCHRONOUS",
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "6d33d547-1111-4fd9-b9d7-8e1ec8719e80",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "97073b15-037c-4d47-852b-7975dfc78526",
+        "Errors": [
+          {
+            "NextAction": "ae8a25be-ad98-498c-92ec-37e39cd717fd",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SkipWhenDTMFBufferEnabled": "false",
+        "Text": "Sorry, something went wrong."
+      },
+      "Identifier": "ae8a25be-ad98-498c-92ec-37e39cd717fd",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+        "Errors": [
+          {
+            "NextAction": "3059505b-2825-4db9-8dec-fcfc155b9cc7",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}
