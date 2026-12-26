@@ -86,3 +86,106 @@ module "outbound_only_security_profile" {
     "Name" = "Outbound Only Security Profile"
   }
 }
+
+
+# Users 8633c97e475069edd42b40e279852b962e3fe239
+
+
+locals {
+  users_info = [
+    {
+      name                 = "john.smith"
+      description          = "Reception agent"
+      routing_profile_id   = module.reception_routing_profile.routing_profile_info.routing_profile_id
+      security_profile_ids = [module.outbound_only_security_profile.security_profile_id]
+      identity_info        = { first_name = "John", last_name = "Smith", email = "john.smith@example.com" }
+      phone_config         = { phone_type = "SOFT_PHONE", auto_accept = false, after_contact_work_time_limit = 30 }
+    },
+    {
+      name                  = "jane.doe"
+      description           = "Reception agent"
+      routing_profile_id    = module.reception_routing_profile.routing_profile_info.routing_profile_id
+      security_profile_name = "Agent"
+      identity_info         = { first_name = "Jane", last_name = "Doe", email = "jane.doe@example.com" }
+      phone_config          = { phone_type = "SOFT_PHONE", auto_accept = true, after_contact_work_time_limit = 30 }
+    },
+    {
+      name                  = "michael.brown"
+      description           = "Administrator"
+      routing_profile_name  = "Basic Routing Profile"
+      security_profile_name = "Admin"
+      identity_info         = { first_name = "Michael", last_name = "Brown", email = "michael.brown@example.com" }
+      phone_config          = { phone_type = "SOFT_PHONE" }
+    },
+    {
+      name                  = "test@lesrock.com"
+      description           = "Administrator"
+      routing_profile_name  = "Basic Routing Profile"
+      security_profile_name = "Admin"
+      identity_info         = { first_name = "test", last_name = "user", email = "test@lesrock.com" }
+      phone_config          = { phone_type = "SOFT_PHONE" }
+    },
+    {
+      name                  = "emily.davis"
+      description           = "General agent"
+      routing_profile_name  = "Basic Routing Profile"
+      security_profile_name = "Agent"
+      identity_info         = { first_name = "Emily", last_name = "Davis", email = "emily.davis@example.com" }
+      phone_config          = { phone_type = "DESK_PHONE", desk_phone_number = "+12065550101" }
+    },
+    {
+      name                 = "david.wilson"
+      description          = "Outbound agent"
+      routing_profile_name = "Basic Routing Profile"
+      security_profile_ids = [module.outbound_only_security_profile.security_profile_id]
+      identity_info        = { first_name = "David", last_name = "Wilson", email = "david.wilson@example.com" }
+      phone_config         = { phone_type = "SOFT_PHONE", after_contact_work_time_limit = 60 }
+    },
+    {
+      name                  = "sarah.miller"
+      description           = "Reception agent"
+      routing_profile_id    = module.reception_routing_profile.routing_profile_info.routing_profile_id
+      security_profile_name = "Agent"
+      identity_info         = { first_name = "Sarah", last_name = "Miller", email = "sarah.miller@example.com" }
+      phone_config          = { phone_type = "SOFT_PHONE", auto_accept = true }
+    },
+    {
+      name                  = "james.taylor"
+      description           = "Administrator"
+      routing_profile_name  = "Basic Routing Profile"
+      security_profile_name = "Admin"
+      identity_info         = { first_name = "James", last_name = "Taylor", email = "james.taylor@example.com" }
+      phone_config          = { phone_type = "DESK_PHONE", desk_phone_number = "+12065550102" }
+    },
+    {
+      name                 = "olivia.anderson"
+      description          = "Outbound agent"
+      routing_profile_id   = module.reception_routing_profile.routing_profile_info.routing_profile_id
+      security_profile_ids = [module.outbound_only_security_profile.security_profile_id]
+      identity_info        = { first_name = "Olivia", last_name = "Anderson", email = "olivia.anderson@example.com" }
+      phone_config         = { phone_type = "SOFT_PHONE", after_contact_work_time_limit = 45 }
+    },
+    {
+      name                  = "robert.thomas"
+      description           = "General agent"
+      routing_profile_name  = "Basic Routing Profile"
+      security_profile_name = "Agent"
+      identity_info         = { first_name = "Robert", last_name = "Thomas", email = "robert.thomas@example.com" }
+      phone_config          = { phone_type = "SOFT_PHONE" }
+    },
+    {
+      name                  = "sophia.martinez"
+      description           = "Reception agent"
+      routing_profile_id    = module.reception_routing_profile.routing_profile_info.routing_profile_id
+      security_profile_name = "Agent"
+      identity_info         = { first_name = "Sophia", last_name = "Martinez", email = "sophia.martinez@example.com" }
+      phone_config          = { phone_type = "DESK_PHONE", desk_phone_number = "+12065550103" }
+    }
+  ]
+}
+
+module "users" {
+  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/users?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # only available at dev version
+  aws_instance_id = module.call_center.aws_connect_instance_id
+  users_info      = local.users_info
+}
