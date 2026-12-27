@@ -275,5 +275,10 @@ module "postgresql_security_group" {
   description = "PostgreSQL access"
   vpc_id      = module.vpc.default_vpc_id
 
+  # Allow postgres access from within the vpc
+  ingress_cidr_ipv4 = {
+    vpc = local.vpc_cidr
+  }
+
   tags = local.tags
 }
