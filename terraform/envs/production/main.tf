@@ -304,7 +304,7 @@ module "call_center_db" {
   engine               = "postgres"
   engine_version       = "18"
   parameter_group_name = "vori-call-center-postgres-18" # parameter group
-  family               = "postgres"                     # parameter group family
+  family               = "postgres18"                   # parameter group family
   option_group_name    = "vori-call-center-postgres-18" # option group
   major_engine_version = "18"                           # for option group
 
