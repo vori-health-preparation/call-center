@@ -285,3 +285,53 @@ module "postgresql_security_group" {
 
   tags = local.tags
 }
+
+
+module "call_center_db" {
+  # checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version constraint.
+  source  = "terraform-aws-modules/rds/aws"
+  version = "~> 7.0"
+
+  identifier = local.name
+
+  # availability
+  multi_az               = true
+  db_subnet_group_name   = module.vpc.database_subnet_group
+  vpc_security_group_ids = [module.postgresql_security_group.id]
+  publicly_accessible    = false
+
+  # engine settings
+  engine               = "postgres"
+  engine_version       = "18"
+  parameter_group_name = "vori-call-center-postgres-18" # parameter group
+  family               = "postgres"                     # parameter group family
+  option_group_name    = "vori-call-center-postgres-18" # option group
+  major_engine_version = "18"                           # for option group
+
+  # credentials and connection info
+  iam_database_authentication_enabled = true
+  db_name                             = "vori-postgres-db"
+  username                            = "vori-postgres-db-admin"
+  port                                = 5432
+  manage_master_user_password         = true
+
+  # compute instance settings
+  instance_class = "db.m7g.large"
+
+  # storage
+  allocated_storage     = 20
+  max_allocated_storage = 100
+
+  # maintenance and logs
+  maintenance_window              = "Mon:00:00-Mon:03:00"
+  backup_window                   = "03:00-06:00"
+  enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"] # if omitted no logs will be exported
+  create_cloudwatch_log_group     = true                      # create log group for each logs exports
+
+  # backup and protection
+  backup_retention_period = 1
+  skip_final_snapshot     = false
+  deletion_protection     = true
+
+  tags = local.tags
+}
