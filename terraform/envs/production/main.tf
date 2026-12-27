@@ -257,9 +257,12 @@ module "vpc" {
   azs = local.azs
 
   # un comment public_subnets when required (for database it is not required)
-  # public_subnets   = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k)]
+  public_subnets   = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k)]
   private_subnets  = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 3)]
   database_subnets = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 6)]
+
+  enable_nat_gateway = true
+  single_nat_gateway = true
 
   create_database_subnet_group = true
 
