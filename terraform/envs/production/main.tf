@@ -283,6 +283,15 @@ module "postgresql_security_group" {
     vpc = local.vpc_cidr
   }
 
+  # Allow all outbound traffic
+  egress_rules = {
+    all = {
+      ip_protocol = "-1"
+      cidr_ipv4   = "0.0.0.0/0"
+      description = "Allow all outbound traffic"
+    }
+  }
+
   tags = local.tags
 }
 
