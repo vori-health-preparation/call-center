@@ -266,25 +266,12 @@ module "vpc" {
   tags = local.tags
 }
 
-module "security_group" {
-  # checkov:skip=CKV_TF_1:Terraform Registry module is using an explicit version constraint.
-  source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 5.0"
+module "postgresql_security_group" {
+  # checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version constraint.
+  source  = "terraform-aws-modules/security-group/aws//modules/postgresql"
+  version = "~> 6.0"
 
-  name        = local.name
-  description = "PostgreSQL security group"
-  vpc_id      = module.vpc.vpc_id
-
-  # ingress
-  ingress_with_cidr_blocks = [
-    {
-      from_port   = 5432
-      to_port     = 5432
-      protocol    = "tcp"
-      description = "PostgreSQL access from within VPC"
-      cidr_blocks = module.vpc.vpc_cidr_block
-    },
-  ]
-
-  tags = local.tags
+  name        = "postgresql"
+  description = "PostgreSQL access"
+  vpc_id      = module.vpc.default_vpc_id
 }
