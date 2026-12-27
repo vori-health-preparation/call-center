@@ -274,4 +274,6 @@ module "postgresql_security_group" {
   name        = "postgresql"
   description = "PostgreSQL access"
   vpc_id      = module.vpc.default_vpc_id
+
+  tags = local.tags
 }
