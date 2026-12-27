@@ -310,8 +310,8 @@ module "call_center_db" {
 
   # credentials and connection info
   iam_database_authentication_enabled = true
-  db_name                             = "vori-postgres-db"
-  username                            = "vori-postgres-db-admin"
+  db_name                             = "vori_postgres_db"
+  username                            = "vori_postgres_db_admin"
   port                                = 5432
   manage_master_user_password         = true
 
