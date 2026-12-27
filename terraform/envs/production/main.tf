@@ -227,7 +227,12 @@ resource "aws_connect_contact_flow" "example_lambda_flow" {
 # Supporting Resources (VPC, RDS)
 ###################################################
 
-data "aws_availability_zones" "available" {}
+data "aws_availability_zones" "available" {
+  filter {
+    name   = "zone-nane"
+    values = ["us-west-2a", "us-west-2b", "us-west-2c"]
+  }
+}
 
 locals {
   name = "call-center-postgresql-db"
