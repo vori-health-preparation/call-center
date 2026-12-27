@@ -284,7 +284,13 @@ module "postgresql_security_group" {
   }
 
   # Allow all outbound traffic
-  egress_rules = ["all-all"]
+  egress_rules = {
+    all = {
+      ip_protocol = "-1"
+      cidr_ipv4   = "0.0.0.0/0"
+      description = "Allow all outbound traffic"
+    }
+  }
 
   tags = local.tags
 }
