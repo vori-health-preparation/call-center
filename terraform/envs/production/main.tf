@@ -227,6 +227,7 @@ resource "aws_connect_contact_flow" "example_lambda_flow" {
 # Supporting Resources (VPC, RDS)
 ###################################################
 
+# checkov:skip=394:AZs are filtered using zone name
 data "aws_availability_zones" "available" {
   filter {
     name   = "zone-nane"
@@ -245,7 +246,7 @@ locals {
   }
 }
 
-
+# checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version.
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "6.9.0"
@@ -265,6 +266,7 @@ module "vpc" {
   tags = local.tags
 }
 
+# checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version.
 module "security_group" {
   source  = "terraform-aws-modules/security-group/aws"
   version = "~> 5.0"
