@@ -221,3 +221,64 @@ resource "aws_connect_contact_flow" "example_lambda_flow" {
     "Name" = "ExampleLambdaFlow",
   }
 }
+
+
+##################################################
+# Supporting Resources (VPC, RDS)
+###################################################
+
+data "aws_availability_zones" "available" {
+  # checkov:skip=CKV_AWS_394:AZs are filtered using zone name
+  filter {
+    name   = "zone-name"
+    values = ["us-west-2a", "us-west-2b", "us-west-2c"]
+  }
+}
+
+locals {
+  name = "call-center-postgresql-db"
+
+  vpc_cidr = "10.0.0.0/16"
+  azs      = slice(data.aws_availability_zones.available.names, 0, 3)
+
+  tags = {
+    Name = local.name
+  }
+}
+
+module "vpc" {
+  # checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version.
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "6.9.0"
+
+  name = local.name
+  cidr = local.vpc_cidr
+
+  azs = local.azs
+
+  # un comment public_subnets when required (for database it is not required)
+  # public_subnets   = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k)]
+  private_subnets  = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 3)]
+  database_subnets = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 6)]
+
+  create_database_subnet_group = true
+
+  tags = local.tags
+}
+
+module "postgresql_security_group" {
+  # checkov:skip=CKV_TF_1:Terraform Registry module is pinned using an explicit version constraint.
+  source  = "terraform-aws-modules/security-group/aws//modules/postgresql"
+  version = "~> 6.0"
+
+  name        = "postgresql"
+  description = "PostgreSQL access"
+  vpc_id      = module.vpc.default_vpc_id
+
+  # Allow postgres access from within the vpc
+  ingress_cidr_ipv4 = {
+    vpc = local.vpc_cidr
+  }
+
+  tags = local.tags
+}
