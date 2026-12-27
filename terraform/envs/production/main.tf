@@ -230,7 +230,7 @@ resource "aws_connect_contact_flow" "example_lambda_flow" {
 data "aws_availability_zones" "available" {
   # checkov:skip=CKV_AWS_394:AZs are filtered using zone name
   filter {
-    name   = "zone-nane"
+    name   = "zone-name"
     values = ["us-west-2a", "us-west-2b", "us-west-2c"]
   }
 }
