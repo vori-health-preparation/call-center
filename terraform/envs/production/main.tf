@@ -3,7 +3,7 @@
 ###################################################
 
 module "call_center" {
-  source                   = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect?ref=60be3fc52262f8db4ac33176ec74fce8b57c479c" # v0.0.1
+  source                   = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # v0.0.2
   identity_management_type = "SAML"
   instance_alias           = var.instance_alias
   create_admin_user        = true
@@ -19,7 +19,7 @@ module "call_center" {
 
 # Queues
 module "reception_queue" {
-  source                     = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/queue?ref=bd6ca71a1f9bf77b63ed4df0b7a20b5995edc4cb" # only available at dev version
+  source                     = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/queue?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # v0.0.2
   description                = "This is to be attached for agents in reception i.e. Reception Routing Profile."
   aws_instance_id            = module.call_center.aws_connect_instance_id
   name                       = "ReceptionQueue"
@@ -55,7 +55,7 @@ locals {
 }
 
 module "reception_routing_profile" {
-  source              = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/routing-profile?ref=bd6ca71a1f9bf77b63ed4df0b7a20b5995edc4cb" # only available at dev version
+  source              = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/routing-profile?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # v0.0.2
   description         = "This Routing Profile is to be attached for agents in reception."
   aws_instance_id     = module.call_center.aws_connect_instance_id
   name                = "Reception Routing Profile"
@@ -77,7 +77,7 @@ locals {
 }
 
 module "outbound_only_security_profile" {
-  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/security-profile?ref=f771bccdae3093e9ce1030ba377dc68b0efef63e" # only available at dev version
+  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/security-profile?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # v0.0.2
   aws_instance_id = module.call_center.aws_connect_instance_id
   name            = "OutboundOnly"
   description     = "Only Outbound calls allowed."
@@ -185,7 +185,7 @@ locals {
 }
 
 module "users" {
-  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/users?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # only available at dev version
+  source          = "github.com/vori-health-preparation/terraform-aws-modules//modules/aws-connect/users?ref=37903d7e70d4b8ee0e5de7d7ec1381888e415477" # v0.0.2
   aws_instance_id = module.call_center.aws_connect_instance_id
   users_info      = local.users_info
 }
