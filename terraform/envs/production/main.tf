@@ -344,3 +344,126 @@ module "call_center_db" {
 
   tags = local.tags
 }
+
+
+##################################################
+# AWS Identity Center (SSO) + AWS Connect
+##################################################
+
+# ------------------------------------------
+# Lookups
+# ------------------------------------------
+data "aws_ssoadmin_instances" "this" {
+  provider = aws.idc
+}
+
+data "aws_ssoadmin_application_providers" "all" {
+  provider = aws.idc
+}
+
+locals {
+  identity_store_id = one(data.aws_ssoadmin_instances.this.identity_store_ids)
+
+  connect_provider_arns = [
+    for p in data.aws_ssoadmin_application_providers.all.application_providers :
+    p.application_provider_arn
+    if try(lower(p.display_data[0].display_name), "") == lower(var.application_provider_display_name)
+  ]
+}
+
+# Warns (does not block) if the display name matches nothing or several entries.
+# Nothing below depends on this ARN, because the app is created in the console.
+# For more information, see terraform docs: https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssoadmin_application
+check "connect_application_provider" {
+  assert {
+    condition     = length(local.connect_provider_arns) == 1
+    error_message = "Expected one application provider named '${var.application_provider_display_name}', found ${length(local.connect_provider_arns)}."
+  }
+}
+
+
+# ------------------------------------------
+# SAML metadata -> IAM identity provider
+# ------------------------------------------
+data "http" "saml_metadata" {
+  url = var.saml_metadata_url
+
+  lifecycle {
+    postcondition {
+      condition     = self.status_code == 200 && can(regex("EntityDescriptor", self.response_body))
+      error_message = "saml_metadata_url did not return SAML metadata XML."
+    }
+  }
+}
+
+resource "aws_iam_saml_provider" "connect" {
+  name                   = "${var.name_prefix}-${var.instance_alias}-idp"
+  saml_metadata_document = data.http.saml_metadata.response_body
+}
+
+# ------------------------------------------
+# Federation Role
+# ------------------------------------------
+data "aws_iam_policy_document" "connect_trust" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithSAML"]
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_saml_provider.connect.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "SAML:aud"
+      values = [
+        "https://signin.aws.amazon.com/saml",
+        "https://${var.aws_region}.signin.aws.amazon.com/saml"
+      ]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "connect_policy" {
+  statement {
+    effect    = "Allow"
+    actions   = ["connect:GetFederationToken"]
+    resources = ["${module.call_center.aws_connect_instance_arn}/user/$${aws:userid}"]
+  }
+}
+
+resource "aws_iam_role" "connect" {
+  name               = "${var.name_prefix}-${var.instance_alias}-role"
+  assume_role_policy = data.aws_iam_policy_document.connect_trust.json
+}
+
+resource "aws_iam_role_policy" "connect_trust" {
+  name   = "${var.name_prefix}-${var.instance_alias}-get-federation-token"
+  role   = aws_iam_role.connect.id
+  policy = data.aws_iam_policy_document.connect_policy.json
+}
+
+# --------------------------------------------------------
+# Associate Identity Center groups with the application
+# --------------------------------------------------------
+data "aws_identitystore_group" "sso" {
+  provider = aws.idc
+  for_each = var.sso_group_names
+
+  identity_store_id = local.identity_store_id
+
+  alternate_identifier {
+    unique_attribute {
+      attribute_path  = "DisplayName"
+      attribute_value = each.value
+    }
+  }
+}
+
+resource "aws_ssoadmin_application_assignment" "sso" {
+  provider = aws.idc
+  for_each = data.aws_identitystore_group.sso
+
+  application_arn = var.application_arn
+  principal_id    = each.value.group_id
+  principal_type  = "GROUP"
+}
