@@ -10,3 +10,25 @@ output "call_center_info" {
     }
   }
 }
+
+##################################################
+# AWS Identity Center (SSO) + AWS Connect
+##################################################
+
+output "application_provider_arns" {
+  value = local.connect_provider_arns
+}
+
+output "relay_state" {
+  description = "Fill this value in the Console (application configuration)."
+  value       = "https://${var.aws_region}.console.aws.amazon.com/connect/federate/${module.call_center.aws_connect_instance_id}"
+}
+
+output "attribute_mappings" {
+  description = "Complete These steps in Console (attribute mappings)."
+  value = {
+    "Subject"                                                = "$${user:email}"
+    "https://aws.amazon.com/SAML/Attributes/RoleSessionName" = "$${user:email}"
+    "https://aws.amazon.com/SAML/Attributes/Role"            = "${aws_iam_role.connect.arn},${aws_iam_saml_provider.connect.arn}"
+  }
+}
