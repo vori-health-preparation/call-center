@@ -17,3 +17,8 @@ provider "aws" {
   }
   region = var.aws_region
 }
+
+provider "aws" {
+  alias  = "idc"
+  region = var.identity_center_region
+}
